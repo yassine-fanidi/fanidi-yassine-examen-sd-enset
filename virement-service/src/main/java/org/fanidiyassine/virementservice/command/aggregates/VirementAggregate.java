@@ -7,11 +7,11 @@ import org.axonframework.modelling.command.AggregateIdentifier;
 import org.axonframework.modelling.command.AggregateLifecycle;
 import org.axonframework.spring.stereotype.Aggregate;
 import org.fanidiyassine.virementservice.command.commands.AddVirementCommand;
+import org.fanidiyassine.virementservice.command.commands.UpdateVirementStatusCommand;
 import org.fanidiyassine.virementservice.enums.VirementStatus;
 import org.fanidiyassine.virementservice.enums.VirementType;
 import org.fanidiyassine.virementservice.events.VirementCreatedEvent;
-
-import java.time.Instant;
+import org.fanidiyassine.virementservice.events.VirementStatusUpdatedStatusEvent;
 
 @Aggregate
 @Slf4j
@@ -60,6 +60,27 @@ public class VirementAggregate {
         this.montant = event.getMontant();
         this.description = event.getDescription();
         this.virementType = event.getVirementType();
+        this.virementStatus = event.getVirementStatus();
+    }
+
+    @CommandHandler
+    public void handle(UpdateVirementStatusCommand command) {
+        log.info("########## UpdateVirementStatusCommand Received #########");
+        if (command.getVirementStatus() == null) {
+            throw new RuntimeException("VirementStatus sended is null");
+        }
+        if(command.getVirementStatus().equals(this.virementStatus)) {
+            throw new RuntimeException("VirementStatus sended is the same as VirementStatus");
+        }
+        AggregateLifecycle.apply(new VirementStatusUpdatedStatusEvent(
+                command.getVirementId(),
+                command.getVirementStatus()
+        ));
+    }
+
+    @EventSourcingHandler
+    public void on(VirementStatusUpdatedStatusEvent event){
+        log.info("########### Command Side  VirementStatusUpdatedStatusEvent Received #########");
         this.virementStatus = event.getVirementStatus();
     }
 }
