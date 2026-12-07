@@ -8,6 +8,7 @@
         <option value="$PROJECT_DIR$/beneficiaire-service/pom.xml" />
         <option value="$PROJECT_DIR$/virement-service/pom.xml" />
         <option value="$PROJECT_DIR$/discovery-gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/gateway-service/pom.xml" />
       </list>
     </option>
   </component>
